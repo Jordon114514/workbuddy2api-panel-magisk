@@ -1,0 +1,39 @@
+# 构建 Magisk 模块 zip：标签 v* 推送、手动触发或 PR
+name: build-module
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: 构建模块（直连 GitHub）
+        env:
+          VERSION: "1.16.2"
+          ARCHES: "arm64 x86_64"
+          MIRROR: ""
+          UPDATE_JSON: "https://raw.githubusercontent.com/${{ github.repository }}/main/update.json"
+        run: bash build.sh
+      - name: 列出产物
+        run: ls -lh dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: magisk-module
+          path: dist/*.zip
+      - name: 发布到 Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip

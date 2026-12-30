@@ -1,0 +1,11 @@
+# 统一换行符，保证脚本在 Android / Linux 下是 LF
+* text=auto
+*.sh text eol=lf
+*.prop text eol=lf
+*.conf text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.ps1 text eol=crlf
+zoneinfo/** binary
+*.png binary
